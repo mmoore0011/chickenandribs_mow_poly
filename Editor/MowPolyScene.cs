@@ -255,7 +255,7 @@ namespace ChickenAndRibs.MowPoly
             var path = Folder + "/" + safe + "_" + guid.Substring(0, 8) + "_" + id + ".asset";
             var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             m.name = Path.GetFileNameWithoutExtension(path);
-            if (old) { EditorUtility.CopySerialized(m, old); UnityEngine.Object.DestroyImmediate(m); EditorUtility.SetDirty(old); }
+            if (old) { CopyInto(m, old); UnityEngine.Object.DestroyImmediate(m); EditorUtility.SetDirty(old); }
             else AssetDatabase.CreateAsset(m, path);
             AssetDatabase.SaveAssets();
             var imp = AssetImporter.GetAtPath(path);
@@ -264,13 +264,33 @@ namespace ChickenAndRibs.MowPoly
             return AssetDatabase.LoadAssetAtPath<Mesh>(path);
         }
 
+        /// <summary>Re-mowing writes into the existing copy. Do it through the Mesh API, not EditorUtility.CopySerialized: CopySerialized
+        /// changes the stored data but the open editor keeps drawing (and colliding with) the mesh it already uploaded (fixed in 1.0.1).</summary>
+        static void CopyInto(Mesh from, Mesh to)
+        {
+            to.Clear();
+            to.indexFormat = from.indexFormat;
+            to.vertices = from.vertices; to.normals = from.normals; to.tangents = from.tangents; to.colors32 = from.colors32;
+            for (int c = 0; c < 4; c++) { var u = new List<Vector2>(); from.GetUVs(c, u); to.SetUVs(c, u); }
+            to.subMeshCount = from.subMeshCount;
+            for (int i = 0; i < from.subMeshCount; i++) to.SetTriangles(from.GetTriangles(i), i);
+            to.RecalculateBounds();
+        }
+
         static void SetMesh(MeshFilter mf, Mesh to, Mesh source, bool collider, string undo)
         {
             var was = mf.sharedMesh;
-            Undo.RecordObject(mf, undo); mf.sharedMesh = to; EditorUtility.SetDirty(mf);
+            Undo.RecordObject(mf, undo);
+            if (was == to) mf.sharedMesh = null;   // same (rewritten) mesh: re-bind so the renderer picks up the new data
+            mf.sharedMesh = to; EditorUtility.SetDirty(mf);
             if (collider)
                 foreach (var mc in mf.GetComponents<MeshCollider>())
-                    if (mc.sharedMesh && (mc.sharedMesh == was || mc.sharedMesh == source || Source(mc.sharedMesh) == source)) { Undo.RecordObject(mc, undo); mc.sharedMesh = to; EditorUtility.SetDirty(mc); }
+                    if (mc.sharedMesh && (mc.sharedMesh == was || mc.sharedMesh == source || Source(mc.sharedMesh) == source))
+                    {
+                        Undo.RecordObject(mc, undo);
+                        mc.sharedMesh = null; mc.sharedMesh = to;   // always re-assign: a collider keeps the shape it cooked until then
+                        EditorUtility.SetDirty(mc);
+                    }
             EditorSceneManager.MarkSceneDirty(mf.gameObject.scene);
         }
 

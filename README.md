@@ -128,3 +128,10 @@ always starts from the original, never from an already mowed copy.
 ## Feature Requests / Bug Reports
 
 Please open an issue in this repository.
+
+## Version history
+
+- **1.0.1** — Mowing a mesh again (for example after **Find out of date**)
+  now shows the new cut straight away. Before, the editor kept drawing
+  and colliding with the previous cut until the scene was reopened.
+- **1.0.0** — First release.
