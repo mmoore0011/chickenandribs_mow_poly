@@ -87,8 +87,7 @@ You should probably only use this tool towards the end of the course build when 
    change, trees end up only a few centimetres off the ground, which you
    won't see. It matters more if you raise Max change or mow closer to
    play.
-8. **Build your course** and compare the file size. If you re-ran Lower
-   Terrain, re-check your Arborist plantings after the build.
+8. **Build your course** and compare the file size. Re-check your Arborist plantings after the build.  
 
 **To change your mind:** select the meshes and click **Restore selected**,
 or **Restore all in scene**. To try other settings, just mow again; it
