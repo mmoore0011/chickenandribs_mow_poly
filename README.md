@@ -52,7 +52,7 @@ runs in your course; only the thinned meshes are included.
 
 ## Step-by-Step Instructions
 
-You should probably only use this tool towards the end of the course build when you're confident any meshes you're planning to mow won't need any more blender modifications.  You may need to replant items in Arborist, but probably net (see item 7 below)
+You should probably only use this tool towards the end of the course build when you're confident any meshes you're planning to mow won't need any more blender modifications.  You may need to replant items in Arborist, but probably not (see item 7 below)
 
 1. **Back up your scene** (File → Save Scene As…, or copy the `.unity`
    file).
