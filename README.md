@@ -35,7 +35,7 @@ uncompressed figure.
 
 ## Installation
 
-Made for Unity 2018.2, the version OPCD uses.
+Made for Unity 2018.2.
 
 **Option A — import the `.unitypackage`** (easiest): download the latest
 `.unitypackage` from this repo's
